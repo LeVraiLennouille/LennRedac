@@ -6,7 +6,7 @@
 <title>Rédacteur SEO · AEO · GEO</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14213d;--paper:#f5f6f9;--card:#fff;--line:#d8dde7;--mut:#5b657a;--seo:#1f6feb;--aeo:#0b8a63;--geo:#7a3fd1;--warn:#fff0b8;--r:10px;--sans:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Source Serif 4',Georgia,serif}
+:root{--ink:#14213d;--paper:#f5f6f9;--card:#fff;--line:#d8dde7;--mut:#5b657a;--seo:#1f6feb;--aeo:#0b8a63;--geo:#7a3fd1;--ton:#c0267a;--warn:#fff0b8;--r:10px;--sans:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Source Serif 4',Georgia,serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
 :focus-visible{outline:3px solid var(--seo);outline-offset:2px}
@@ -14,7 +14,7 @@ header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:s
 h1{font-size:20px;margin:0;font-weight:700}
 .layers{display:flex;gap:6px;margin-top:4px}
 .layers span{font-size:12px;padding:2px 9px;border-radius:99px;color:#fff;font-weight:500}
-.l-seo{background:var(--seo)}.l-aeo{background:var(--aeo)}.l-geo{background:var(--geo)}
+.l-ton{background:var(--ton)}.l-seo{background:var(--seo)}.l-aeo{background:var(--aeo)}.l-geo{background:var(--geo)}
 .api{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .api label{color:#c9d2e6;font-size:12px;display:grid;gap:2px}
 .api input{background:#fff;width:190px}
@@ -63,7 +63,7 @@ ul.p{padding-left:20px}
 <header>
   <div>
     <h1>Rédacteur SEO · AEO · GEO</h1>
-    <div class="layers"><span class="l-seo">SEO : être trouvé</span><span class="l-aeo">AEO : être extrait</span><span class="l-geo">GEO : être cité</span></div>
+    <div class="layers"><span class="l-ton">Ton de voix : l’axe principal</span><span class="l-seo">SEO : être trouvé</span><span class="l-aeo">AEO : être extrait</span><span class="l-geo">GEO : être cité</span></div>
   </div>
   <div class="api">
     <label>Clé API Gemini<input id="key" type="password" autocomplete="off" placeholder="AIza…"></label>
@@ -75,7 +75,8 @@ ul.p{padding-left:20px}
   <section id="out" aria-live="polite"><div class="empty"><h2>Rien à lire pour l’instant</h2><p>Renseigne au minimum le sujet de la page et ta clé API Gemini, puis lance la rédaction. Plus tu fournis de contexte (audit, charte, sitemap), plus le contenu colle à ton site.</p></div></section>
 </main>
 <script>
-const METHOD=`Tu es rédacteur-stratège SEO, AEO et GEO. Tu appliques cette méthode (un seul contenu, trois couches) :
+const METHOD=`Tu es rédacteur-stratège SEO, AEO et GEO. AXE PRINCIPAL ET PRIORITAIRE : le TON DE VOIX de la marque. Chaque phrase du contenu (titres, chapô, réponses, CTA, FAQ, conclusion) doit sonner comme la marque : registre, rythme, vocabulaire signature, niveau d’humour, adresse (tutoiement ou vouvoiement). Analyse d’abord le ton à partir de la description, des exemples, de la charte, du contenu actuel et de l’audit (persona), puis écris dans ce ton. Si la description est absente, déduis-le du contenu actuel et de la charte, et indique-le dans les hypothèses. En cas de conflit entre le ton et une règle de style générique, le ton gagne, sauf pour l’exactitude des faits, les balises de placeholders et la clarté de la réponse directe (une réponse AEO reste directe, dite avec la voix de la marque). Ne jamais caricaturer le ton ni en faire un argument de vente creux. Le title et la meta description restent fidèles au contenu mais respectent aussi la voix.
+Tu appliques cette méthode (un seul contenu, trois couches) :
 - Position : Google range AEO/GEO dans le SEO. Levier n°1 : contenu unique, utile, fiable, écrit pour des personnes. SEO = être trouvé (fondation technique et éditoriale). AEO = être extractible comme réponse. GEO = être crédible et cité.
 - Intention : classer (informationnelle, navigationnelle, commerciale, transactionnelle). Lister 5 à 10 sous-questions (query fan-out) qui deviennent des sections de la MÊME page.
 - Angle non-commodity : s’appuyer sur la matière première fournie (expérience, données, cas). Si elle manque, ne rien fabriquer.
@@ -91,11 +92,14 @@ const SCHEMA=`Réponds UNIQUEMENT en JSON valide (français), sans balises markd
 {"brief":{"intention":"","angle":"","sous_questions":[""],"preuves_necessaires":[""],"hypotheses":[""]},
 "contenu_markdown":"contenu complet de la page en markdown (H1, chapô, H2…, tableaux si utile, bloc auteur et sources)",
 "metadonnees":{"title":"","meta_description":"","slug":"","h1":"","alt_images":[""],"maillage_interne":[{"ancre":"","url":"","raison":""}],"jsonld":{}},
-"checklist":[{"couche":"SEO|AEO|GEO|YMYL","point":"","ok":true,"note":""}],
-"mesure":["indicateurs et actions de suivi SEO, AEO et GEO"]}`;
+"checklist":[{"couche":"TON|SEO|AEO|GEO|YMYL","point":"","ok":true,"note":""}],
+"ton_de_voix":{"analyse":"ton retenu et pourquoi, en 3 à 5 phrases","regles":["règles de voix appliquées dans ce contenu"],"avant_apres":[{"avant":"extrait du contenu actuel (ou formulation générique)","apres":"même idée dans la voix de la marque","pourquoi":""}]},
+"mesure":["indicateurs et actions de suivi SEO, AEO et GEO, y compris la cohérence du ton"]}
+Dans la checklist, la couche "TON" vient en premier : au moins 5 points (registre, adresse, rythme, vocabulaire signature, absence de ce que le ton n’est jamais, cohérence titres/CTA/FAQ).`;
 
 const G=[
  ['Page',1,[['url','URL de la page','input','https://…'],['sujet','Sujet ou mot-clé principal *','input'],['type','Type de page','select',['Article de blog','Page service','Page produit','Page locale','Landing page','Comparatif','FAQ / glossaire','Page d’accueil']],['langue','Langue et marché','input','',"Français · France"],['actuel','Contenu actuel de la page','area','Colle le texte ou le HTML actuel',6]]],
+ ['Ton de voix (axe principal)',1,[['voix','Ton de voix de la marque','area','Personnalité, registre, rythme, humour, valeurs, vocabulaire signature…',4],['voixex','Exemples de textes dans le bon ton','area','Colle 2 ou 3 extraits qui sonnent comme la marque',4],['voixno','Ce que le ton n’est jamais','input','Ex. : jargon, ton commercial, humour lourd'],['adresse','Adresse au lecteur','select',['Tutoiement','Vouvoiement','Selon le ton décrit']]]],
  ['Design et UX',0,[['ui','UI design actuel','area','Structure, composants, hiérarchie visuelle, CTA existants…',3],['ux','UX souhaité par le site','area','Parcours visé, objectif de conversion, ton de la relation…',3]]],
  ['Sitemap',0,[['sitemap','Sitemap du site','area','Une URL par ligne, avec le titre si possible',5]]],
  ['Charte graphique',0,[['charte','Charte (ton, voix, vocabulaire, couleurs, à éviter)','area','',5]]],
@@ -126,7 +130,7 @@ function md(s){
  return h}
 
 let R=null,tab='contenu';
-const TABS=[['contenu','Contenu'],['meta','Métadonnées'],['brief','Brief'],['check','Checklist'],['mesure','Mesure']];
+const TABS=[['contenu','Contenu'],['ton','Ton de voix'],['meta','Métadonnées'],['brief','Brief'],['check','Checklist'],['mesure','Mesure']];
 const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
 const cp=(t,b)=>navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copié';setTimeout(()=>b.textContent=o,1400)});
 const cnt=(t,max)=>`<span class="cnt ${t.length<=max?'ok':'ko'}">${t.length} / ${max} caractères</span>`;
@@ -135,14 +139,15 @@ const kv=(l,v,max)=>`<div class="kv"><b>${l} ${max?cnt(v||'',max):''}</b><div>${
 function pane(){
  const M=R.metadonnees||{},B=R.brief||{};
  if(tab=='contenu')return `<div class="bar"><button class="sec" data-a="cmd">Copier le markdown</button><button class="sec" data-a="dmd">Télécharger .md</button></div><article class="doc">${md(R.contenu_markdown)}</article>`;
+ if(tab=='ton'){const T=R.ton_de_voix||{};return `<h3>Voix retenue</h3><p>${esc(T.analyse)}</p><h3>Règles appliquées</h3><ul class="p">${(T.regles||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Avant / après</h3>${(T.avant_apres||[]).map(x=>`<div class="kv"><b>Avant</b><div>${esc(x.avant)}</div><b>Après</b><div>${esc(x.apres)}</div><small>${esc(x.pourquoi)}</small></div>`).join('')}`}
  if(tab=='meta')return kv('Title',M.title,60)+kv('Meta description',M.meta_description,155)+kv('H1',M.h1)+kv('Slug',M.slug)
   +`<h3>Texte alternatif des images</h3><ul class="p">${(M.alt_images||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`
   +`<h3>Maillage interne</h3><ul class="p">${(M.maillage_interne||[]).map(a=>`<li><b>${esc(a.ancre)}</b> → ${esc(a.url)}<br><small>${esc(a.raison)}</small></li>`).join('')}</ul>`
   +`<h3>JSON-LD</h3><div class="bar"><button class="sec" data-a="cjs">Copier le JSON-LD</button></div><pre>${esc(JSON.stringify(M.jsonld||{},null,2))}</pre>`;
  if(tab=='brief'){const ul=a=>`<ul class="p">${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   return `<h3>Intention</h3><p>${esc(B.intention)}</p><h3>Angle</h3><p>${esc(B.angle)}</p><h3>Sous-questions couvertes</h3>${ul(B.sous_questions)}<h3>Preuves à fournir</h3>${ul(B.preuves_necessaires)}<h3>Hypothèses retenues</h3>${ul(B.hypotheses)}`}
- if(tab=='check'){const C=R.checklist||[],col={SEO:'seo',AEO:'aeo',GEO:'geo',YMYL:'geo'};
-  return ['SEO','AEO','GEO','YMYL'].map(c=>{const it=C.filter(x=>x.couche==c);if(!it.length)return '';const n=it.filter(x=>x.ok).length;
+ if(tab=='check'){const C=R.checklist||[],col={TON:'ton',SEO:'seo',AEO:'aeo',GEO:'geo',YMYL:'geo'};
+  return ['TON','SEO','AEO','GEO','YMYL'].map(c=>{const it=C.filter(x=>x.couche==c);if(!it.length)return '';const n=it.filter(x=>x.ok).length;
    return `<div class="grp" style="border-color:var(--${col[c]})"><h3>${c} : ${n} sur ${it.length}</h3><ul>${it.map(x=>`<li><span class="${x.ok?'ok':'ko'}" aria-label="${x.ok?'validé':'à traiter'}">${x.ok?'✓':'!'}</span><span>${esc(x.point)}${x.note?`<br><small>${esc(x.note)}</small>`:''}</span></li>`).join('')}</ul></div>`}).join('')}
  return `<h3>Plan de mesure</h3><ul class="p">${(R.mesure||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
 
@@ -160,7 +165,7 @@ $('#go').onclick=async()=>{
  if(!key||!v('sujet')){$('#out').innerHTML='<div class="err">Il manque la clé API Gemini ou le sujet de la page.</div>';return}
  try{localStorage.setItem('gk',key);localStorage.setItem('gm',model)}catch(e){}
  const S=(t,x)=>x?`\n## ${t}\n${x}\n`:'';
- const ctx=`Rédige le contenu SEO, AEO et GEO de cette page.\n`+S('Page',`URL : ${v('url')||'(nouvelle page)'}\nType : ${$('#type').value}\nSujet : ${v('sujet')}\nLangue et marché : ${v('langue')}`)
+ const ctx=`Rédige le contenu SEO, AEO et GEO de cette page. Le TON DE VOIX est l’axe principal : chaque phrase doit sonner comme la marque.\n`+S('TON DE VOIX (AXE PRINCIPAL)',[v('voix'),v('voixex')&&'Exemples dans le bon ton :\n'+v('voixex'),v('voixno')&&'Le ton n’est jamais : '+v('voixno'),'Adresse au lecteur : '+$('#adresse').value].filter(Boolean).join('\n'))+S('Page',`URL : ${v('url')||'(nouvelle page)'}\nType : ${$('#type').value}\nSujet : ${v('sujet')}\nLangue et marché : ${v('langue')}`)
   +S('Contenu actuel',v('actuel'))+S('UI design actuel',v('ui'))+S('UX souhaité',v('ux'))+S('Sitemap',v('sitemap'))+S('Charte graphique',v('charte'))+S('Audit du site',v('audit'))
   +S('Matière première',v('matiere'))+S('Auteur',v('auteur'))+(  $('#ymyl').checked?'\n## YMYL : oui, exiger relecture par un expert qualifié.\n':'')+'\n'+SCHEMA;
  btn.disabled=true;btn.innerHTML='<span class="spin">◌</span> Rédaction en cours…';

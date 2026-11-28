@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rédacteur SEO · AEO · GEO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#f5f6f9;--card:#fff;--line:#d8dde7;--mut:#5b657a;--seo:#1f6feb;--aeo:#0b8a63;--geo:#7a3fd1;--warn:#fff0b8;--r:10px;--sans:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Source Serif 4',Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+:focus-visible{outline:3px solid var(--seo);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--ink);color:#fff}
+h1{font-size:20px;margin:0;font-weight:700}
+.layers{display:flex;gap:6px;margin-top:4px}
+.layers span{font-size:12px;padding:2px 9px;border-radius:99px;color:#fff;font-weight:500}
+.l-seo{background:var(--seo)}.l-aeo{background:var(--aeo)}.l-geo{background:var(--geo)}
+.api{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.api label{color:#c9d2e6;font-size:12px;display:grid;gap:2px}
+.api input{background:#fff;width:190px}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:20px;padding:20px 24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:14px}}
+form{display:grid;gap:10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+summary{padding:11px 14px;font-weight:700;cursor:pointer}
+details>div{padding:0 14px 14px;display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:6px;width:100%}
+textarea{resize:vertical;line-height:1.4}
+.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto}
+.imp{font-size:12px;color:var(--seo);cursor:pointer;justify-self:end;margin-top:-2px}
+.imp input{display:none}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 16px;background:var(--seo);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500;padding:6px 12px}
+button:disabled{opacity:.6;cursor:wait}
+#go{padding:13px;font-size:16px;position:sticky;bottom:10px;box-shadow:0 4px 14px rgba(20,33,61,.25)}
+#out{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:70vh}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 10px;overflow-x:auto}
+.tabs button{background:none;color:var(--mut);border-radius:0;border-bottom:3px solid transparent;font-weight:500;padding:12px 14px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--seo);font-weight:700}
+.pane{padding:22px 28px}
+.empty{color:var(--mut);max-width:48ch;margin:12vh auto;text-align:center}
+.err{background:#fde8e8;border:1px solid #e5a3a3;padding:12px 14px;border-radius:8px;margin:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.doc{font-family:var(--serif);font-size:17px;line-height:1.65;max-width:72ch}
+.doc h1,.doc h2,.doc h3{font-family:var(--sans);line-height:1.2}
+.doc h2{margin-top:1.8em;font-size:24px}.doc h3{font-size:19px}
+.doc mark{background:var(--warn);padding:0 3px;border-radius:3px}
+.tw{overflow-x:auto}table{border-collapse:collapse;font:14px var(--sans);margin:12px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}th{background:var(--paper)}
+.kv{display:grid;gap:4px;margin-bottom:16px}.kv b{font-size:13px;color:var(--mut);font-weight:500}
+.kv div{padding:8px 10px;background:var(--paper);border-radius:6px;font-family:var(--serif);font-size:16px}
+.cnt{font-size:12px;font-family:var(--sans)}.ok{color:var(--aeo)}.ko{color:#b3261e}
+pre{background:#101a30;color:#dfe6f7;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+.grp{border-left:5px solid;padding-left:14px;margin-bottom:22px}
+.grp h3{margin:0 0 8px}.grp ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.grp li{display:grid;grid-template-columns:22px 1fr;gap:6px}
+ul.p{padding-left:20px}
+@media(prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Rédacteur SEO · AEO · GEO</h1>
+    <div class="layers"><span class="l-seo">SEO : être trouvé</span><span class="l-aeo">AEO : être extrait</span><span class="l-geo">GEO : être cité</span></div>
+  </div>
+  <div class="api">
+    <label>Clé API Gemini<input id="key" type="password" autocomplete="off" placeholder="AIza…"></label>
+    <label>Modèle<input id="model" value="gemini-2.5-flash"></label>
+  </div>
+</header>
+<main>
+  <form id="form" onsubmit="return false"></form>
+  <section id="out" aria-live="polite"><div class="empty"><h2>Rien à lire pour l’instant</h2><p>Renseigne au minimum le sujet de la page et ta clé API Gemini, puis lance la rédaction. Plus tu fournis de contexte (audit, charte, sitemap), plus le contenu colle à ton site.</p></div></section>
+</main>
+<script>
+const METHOD=`Tu es rédacteur-stratège SEO, AEO et GEO. Tu appliques cette méthode (un seul contenu, trois couches) :
+- Position : Google range AEO/GEO dans le SEO. Levier n°1 : contenu unique, utile, fiable, écrit pour des personnes. SEO = être trouvé (fondation technique et éditoriale). AEO = être extractible comme réponse. GEO = être crédible et cité.
+- Intention : classer (informationnelle, navigationnelle, commerciale, transactionnelle). Lister 5 à 10 sous-questions (query fan-out) qui deviennent des sections de la MÊME page.
+- Angle non-commodity : s’appuyer sur la matière première fournie (expérience, données, cas). Si elle manque, ne rien fabriquer.
+- Plan réponse d’abord : H1 descriptif ; chapô = réponse directe de 40 à 80 mots + à qui s’adresse la page ; H2 formulés comme de vraies questions quand l’intention le justifie, avec réponse en 1 à 3 phrases juste dessous, puis détail, preuve, nuance ; tableau ou liste si utile ; FAQ uniquement avec de vraies questions de suivi (les FAQ rich results Google ont disparu en mai 2026) ; conclusion actionnable ; bloc auteur et sources.
+- Style : langue simple, voix active, phrases courtes, un propos par paragraphe, nom complet de l’entité plutôt que « il/cela » en début de section, ton factuel et mesuré (pas de ton persuasif gonflé), mots-clés naturels, jamais de bourrage. Pas de longueur cible : la longueur de la réponse complète.
+- GEO : statistiques précises avec source et année, citations attribuées, sources citées dans le texte, cohérence des entités (noms, faits, chiffres), mentions et avis authentiques uniquement.
+- Title descriptif et fidèle (≈60 caractères max), meta description exacte (≈155 max), un seul H1, maillage interne avec ancres descriptives vers des pages du sitemap fourni, JSON-LD fidèle au contenu visible (Article, Organization, BreadcrumbList, Product, LocalBusiness selon la page).
+- INTERDIT : inventer chiffre, citation, étude, expert, avis, URL ou résultat de test. Si la donnée manque, utiliser exactement ces balises : [DONNÉE À INSÉRER : type + source souhaitée], [EXPÉRIENCE À INSÉRER : …], [CITATION À OBTENIR : nom, fonction, sujet], [SOURCE À VÉRIFIER : titre, éditeur, année], [AUTEUR À RENSEIGNER : nom, expertise réelle]. Aucune promesse de classement ou de citation. Aucune manipulation (faux avis, faux auteurs, contenu en masse).
+- Respecter la charte (ton, voix, vocabulaire), l’UX souhaité (parcours, CTA) et la structure UI actuelle (composants existants : proposer un contenu qui s’y insère). Utiliser persona, SWOT, PESTEL et concurrents de l’audit pour choisir l’angle et les différenciants.
+- Si un contenu actuel est fourni : le réécrire en conservant les faits exacts, signaler ce qui change dans le brief.`;
+
+const SCHEMA=`Réponds UNIQUEMENT en JSON valide (français), sans balises markdown autour, avec cette forme :
+{"brief":{"intention":"","angle":"","sous_questions":[""],"preuves_necessaires":[""],"hypotheses":[""]},
+"contenu_markdown":"contenu complet de la page en markdown (H1, chapô, H2…, tableaux si utile, bloc auteur et sources)",
+"metadonnees":{"title":"","meta_description":"","slug":"","h1":"","alt_images":[""],"maillage_interne":[{"ancre":"","url":"","raison":""}],"jsonld":{}},
+"checklist":[{"couche":"SEO|AEO|GEO|YMYL","point":"","ok":true,"note":""}],
+"mesure":["indicateurs et actions de suivi SEO, AEO et GEO"]}`;
+
+const G=[
+ ['Page',1,[['url','URL de la page','input','https://…'],['sujet','Sujet ou mot-clé principal *','input'],['type','Type de page','select',['Article de blog','Page service','Page produit','Page locale','Landing page','Comparatif','FAQ / glossaire','Page d’accueil']],['langue','Langue et marché','input','',"Français · France"],['actuel','Contenu actuel de la page','area','Colle le texte ou le HTML actuel',6]]],
+ ['Design et UX',0,[['ui','UI design actuel','area','Structure, composants, hiérarchie visuelle, CTA existants…',3],['ux','UX souhaité par le site','area','Parcours visé, objectif de conversion, ton de la relation…',3]]],
+ ['Sitemap',0,[['sitemap','Sitemap du site','area','Une URL par ligne, avec le titre si possible',5]]],
+ ['Charte graphique',0,[['charte','Charte (ton, voix, vocabulaire, couleurs, à éviter)','area','',5]]],
+ ['Audit du site',0,[['audit','Persona, SWOT, PESTEL, concurrents','area','',7]]],
+ ['Matière première',0,[['matiere','Données, expériences, cas, citations réelles','area','Tout ce que l’IA ne peut pas inventer',4],['auteur','Auteur réel et relecteur','input'],['ymyl','Sujet sensible (santé, finances, sécurité)','check']]]
+];
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const form=$('#form');
+form.innerHTML=G.map(([t,o,fs])=>`<details ${o?'open':''}><summary>${t}</summary><div>`+fs.map(([id,l,k,ph,v])=>{
+  if(k=='select')return `<label>${l}<select id="${id}">${ph.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+  if(k=='check')return `<label class="chk"><input type="checkbox" id="${id}">${l}</label>`;
+  if(k=='area')return `<label>${l}<textarea id="${id}" rows="${v}" placeholder="${ph||''}"></textarea></label><label class="imp">Importer un fichier<input type="file" accept=".txt,.md,.html,.json,.csv,.xml" data-t="${id}"></label>`;
+  return `<label>${l}<input id="${id}" placeholder="${ph||''}" value="${v||''}"></label>`}).join('')+`</div></details>`).join('')
+ +`<details><summary>Méthode (SEO-AEO-GEO.md)</summary><div><label>Remplace la méthode intégrée par ton fichier<textarea id="method" rows="4" placeholder="Vide = méthode intégrée"></textarea></label><label class="imp">Importer SEO-AEO-GEO.md<input type="file" accept=".md,.txt" data-t="method"></label></div></details><button id="go">Rédiger le contenu</button>`;
+form.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(x=>{$('#'+e.target.dataset.t).value=x})});
+try{$('#key').value=localStorage.getItem('gk')||'';$('#model').value=localStorage.getItem('gm')||$('#model').value}catch(e){}
+
+function md(s){
+ const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[((?:DONNÉE|EXPÉRIENCE|CITATION|SOURCE|AUTEUR)[^\]]*)\]/g,'<mark>[$1]</mark>').replace(/\[([^\]]+)\]\((https?:[^)\s]+|\/[^)\s]*)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ const L=String(s||'').split('\n'),li=/^\s*([-*]|\d+\.)\s/;let h='',i=0,m;
+ while(i<L.length){const l=L[i];
+  if(/^\s*\|/.test(l)){let r=[];while(i<L.length&&/^\s*\|/.test(L[i]))r.push(L[i++]);
+   r=r.filter(x=>!/^\s*\|[\s:|-]+\|?\s*$/.test(x)).map(x=>x.trim().replace(/^\||\|$/g,'').split('|'));
+   h+='<div class="tw"><table>'+r.map((x,k)=>'<tr>'+x.map(c=>`<${k?'td':'th'}>${inl(c.trim())}</${k?'td':'th'}>`).join('')+'</tr>').join('')+'</table></div>';continue}
+  if(m=l.match(/^(#{1,4})\s+(.*)/)){h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;i++;continue}
+  if(li.test(l)){const o=/^\s*\d/.test(l),it=[];while(i<L.length&&li.test(L[i]))it.push('<li>'+inl(L[i++].replace(li,''))+'</li>');h+=(o?'<ol>':'<ul>')+it.join('')+(o?'</ol>':'</ul>');continue}
+  if(l.trim())h+='<p>'+inl(l)+'</p>';i++}
+ return h}
+
+let R=null,tab='contenu';
+const TABS=[['contenu','Contenu'],['meta','Métadonnées'],['brief','Brief'],['check','Checklist'],['mesure','Mesure']];
+const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
+const cp=(t,b)=>navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copié';setTimeout(()=>b.textContent=o,1400)});
+const cnt=(t,max)=>`<span class="cnt ${t.length<=max?'ok':'ko'}">${t.length} / ${max} caractères</span>`;
+const kv=(l,v,max)=>`<div class="kv"><b>${l} ${max?cnt(v||'',max):''}</b><div>${esc(v)}</div></div>`;
+
+function pane(){
+ const M=R.metadonnees||{},B=R.brief||{};
+ if(tab=='contenu')return `<div class="bar"><button class="sec" data-a="cmd">Copier le markdown</button><button class="sec" data-a="dmd">Télécharger .md</button></div><article class="doc">${md(R.contenu_markdown)}</article>`;
+ if(tab=='meta')return kv('Title',M.title,60)+kv('Meta description',M.meta_description,155)+kv('H1',M.h1)+kv('Slug',M.slug)
+  +`<h3>Texte alternatif des images</h3><ul class="p">${(M.alt_images||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`
+  +`<h3>Maillage interne</h3><ul class="p">${(M.maillage_interne||[]).map(a=>`<li><b>${esc(a.ancre)}</b> → ${esc(a.url)}<br><small>${esc(a.raison)}</small></li>`).join('')}</ul>`
+  +`<h3>JSON-LD</h3><div class="bar"><button class="sec" data-a="cjs">Copier le JSON-LD</button></div><pre>${esc(JSON.stringify(M.jsonld||{},null,2))}</pre>`;
+ if(tab=='brief'){const ul=a=>`<ul class="p">${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<h3>Intention</h3><p>${esc(B.intention)}</p><h3>Angle</h3><p>${esc(B.angle)}</p><h3>Sous-questions couvertes</h3>${ul(B.sous_questions)}<h3>Preuves à fournir</h3>${ul(B.preuves_necessaires)}<h3>Hypothèses retenues</h3>${ul(B.hypotheses)}`}
+ if(tab=='check'){const C=R.checklist||[],col={SEO:'seo',AEO:'aeo',GEO:'geo',YMYL:'geo'};
+  return ['SEO','AEO','GEO','YMYL'].map(c=>{const it=C.filter(x=>x.couche==c);if(!it.length)return '';const n=it.filter(x=>x.ok).length;
+   return `<div class="grp" style="border-color:var(--${col[c]})"><h3>${c} : ${n} sur ${it.length}</h3><ul>${it.map(x=>`<li><span class="${x.ok?'ok':'ko'}" aria-label="${x.ok?'validé':'à traiter'}">${x.ok?'✓':'!'}</span><span>${esc(x.point)}${x.note?`<br><small>${esc(x.note)}</small>`:''}</span></li>`).join('')}</ul></div>`}).join('')}
+ return `<h3>Plan de mesure</h3><ul class="p">${(R.mesure||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+
+function draw(){
+ $('#out').innerHTML=`<div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k==tab}" data-tab="${k}">${l}</button>`).join('')}</div><div class="pane">${pane()}</div>`}
+$('#out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R)return;
+ if(b.dataset.tab){tab=b.dataset.tab;draw();return}
+ const a=b.dataset.a;
+ if(a=='cmd')cp(R.contenu_markdown||'',b);
+ if(a=='dmd')dl('contenu-seo-aeo-geo.md',R.contenu_markdown||'','text/markdown');
+ if(a=='cjs')cp(JSON.stringify((R.metadonnees||{}).jsonld||{},null,2),b)});
+
+$('#go').onclick=async()=>{
+ const v=id=>($('#'+id).value||'').trim(),key=v('key'),model=v('model')||'gemini-2.5-flash',btn=$('#go');
+ if(!key||!v('sujet')){$('#out').innerHTML='<div class="err">Il manque la clé API Gemini ou le sujet de la page.</div>';return}
+ try{localStorage.setItem('gk',key);localStorage.setItem('gm',model)}catch(e){}
+ const S=(t,x)=>x?`\n## ${t}\n${x}\n`:'';
+ const ctx=`Rédige le contenu SEO, AEO et GEO de cette page.\n`+S('Page',`URL : ${v('url')||'(nouvelle page)'}\nType : ${$('#type').value}\nSujet : ${v('sujet')}\nLangue et marché : ${v('langue')}`)
+  +S('Contenu actuel',v('actuel'))+S('UI design actuel',v('ui'))+S('UX souhaité',v('ux'))+S('Sitemap',v('sitemap'))+S('Charte graphique',v('charte'))+S('Audit du site',v('audit'))
+  +S('Matière première',v('matiere'))+S('Auteur',v('auteur'))+(  $('#ymyl').checked?'\n## YMYL : oui, exiger relecture par un expert qualifié.\n':'')+'\n'+SCHEMA;
+ btn.disabled=true;btn.innerHTML='<span class="spin">◌</span> Rédaction en cours…';
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+   body:JSON.stringify({systemInstruction:{parts:[{text:v('method')||METHOD}]},contents:[{role:'user',parts:[{text:ctx}]}],generationConfig:{responseMimeType:'application/json',temperature:0.6}})});
+  const d=await r.json();
+  if(!r.ok)throw new Error((d.error&&d.error.message)||('Erreur '+r.status));
+  const txt=((d.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,'').trim();
+  try{R=JSON.parse(txt)}catch(e){R={contenu_markdown:txt,metadonnees:{},brief:{},checklist:[],mesure:[]}}
+  tab='contenu';draw();
+ }catch(e){$('#out').innerHTML=`<div class="err"><b>La rédaction a échoué.</b> ${esc(e.message)}<br>Vérifie la clé API, le nom du modèle et ta connexion, puis relance.</div>`}
+ btn.disabled=false;btn.textContent='Rédiger le contenu'};
+</script>
+</body>
+</html>

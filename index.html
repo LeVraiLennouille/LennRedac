@@ -57,6 +57,14 @@ pre{background:#101a30;color:#dfe6f7;padding:14px;border-radius:8px;overflow:aut
 .grp li{display:grid;grid-template-columns:22px 1fr;gap:6px}
 ul.p{padding-left:20px}
 @media(prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}}
+.pf{display:flex;gap:6px}.pf select{flex:1}
+.sec{position:relative}.sec-b{position:absolute;right:0;top:0;font-size:12px;padding:3px 8px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+mark.off{background:#ffd9ec;border-bottom:2px solid var(--ton)}
+.tone{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--paper);border-radius:8px;padding:12px;margin-bottom:16px;align-items:end}
+.tone input[type=range]{padding:0}.tone .w{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.fid{border-left:5px solid var(--ton);padding:8px 14px;margin-bottom:16px;background:#fff5fa}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:24px}.ba .doc{font-size:15px}@media(max-width:1100px){.ba{grid-template-columns:1fr}}
+#toast{position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:9;max-width:340px}
 </style>
 </head>
 <body>
@@ -179,6 +187,93 @@ $('#go').onclick=async()=>{
   tab='contenu';draw();
  }catch(e){$('#out').innerHTML=`<div class="err"><b>La rédaction a échoué.</b> ${esc(e.message)}<br>Vérifie la clé API, le nom du modèle et ta connexion, puis relance.</div>`}
  btn.disabled=false;btn.textContent='Rédiger le contenu'};
+</script>
+<div id="toast" hidden role="status"></div>
+<script>
+const v2=id=>($('#'+id)?.value||'').trim();
+async function gem(sys,txt){const k=v2('key'),m=v2('model')||'gemini-2.5-flash';if(!k)throw new Error('Clé API Gemini manquante.');
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:txt}]}],generationConfig:{responseMimeType:'application/json',temperature:.5}})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'Erreur '+r.status);
+ return JSON.parse(((d.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,'').trim())}
+async function busy(msg,fn){const t=$('#toast');t.textContent=msg;t.hidden=false;try{await fn();t.hidden=true}catch(e){t.textContent='Échec : '+e.message;setTimeout(()=>t.hidden=true,6000)}}
+const voixCtx=()=>[v2('voix'),v2('voixex')&&'Exemples :\n'+v2('voixex'),v2('voixno')&&'Jamais : '+v2('voixno'),'Adresse : '+v2('adresse')].filter(Boolean).join('\n');
+
+/* 1. Analyse du ton (étape séparée) */
+const ab=document.createElement('button');ab.className='sec';ab.type='button';ab.textContent='Analyser le ton à partir des extraits';
+$('#voixno').closest('label').before(ab);
+ab.onclick=()=>busy('Analyse du ton…',async()=>{const ex=v2('voixex')||v2('actuel');if(!ex)throw new Error('Colle des extraits dans « Exemples de textes ».');
+ const p=await gem('Tu es linguiste de marque. Tu décris une voix de façon précise et réutilisable.','Extraits :\n'+ex+'\n\nCharte :\n'+v2('charte')+'\n\nJSON : {"resume":"","registre":"","rythme":"","mots_signature":[""],"interdits":[""],"adresse":"Tutoiement|Vouvoiement"}');
+ $('#voix').value=`Résumé : ${p.resume}\nRegistre : ${p.registre}\nRythme : ${p.rythme}\nMots signature : ${(p.mots_signature||[]).join(', ')}\nInterdits : ${(p.interdits||[]).join(', ')}`;
+ if(p.adresse)$('#adresse').value=p.adresse;$('#toast').textContent='Profil rempli : relis-le et corrige-le avant de rédiger.'});
+
+/* 2. Profils de marque */
+const PF=['voix','voixex','voixno','adresse','ui','ux','sitemap','charte','audit','langue','auteur'];
+const prof=()=>{try{return JSON.parse(localStorage.getItem('prof')||'{}')}catch(e){return{}}};
+const bar=document.createElement('div');bar.className='pf';bar.innerHTML='<select id="pfs" aria-label="Profil de marque"></select><button class="sec" type="button" id="pfsave">Enregistrer</button><button class="sec" type="button" id="pfdel">Supprimer</button>';
+form.prepend(bar);
+const pfFill=()=>{const p=prof();$('#pfs').innerHTML='<option value="">Profil de marque…</option>'+Object.keys(p).map(n=>`<option>${esc(n)}</option>`).join('')};pfFill();
+$('#pfs').onchange=e=>{const p=prof()[e.target.value];if(p)PF.forEach(k=>{if(p[k]!=null)$('#'+k).value=p[k]})};
+$('#pfsave').onclick=()=>{const n=prompt('Nom du profil de marque ?',$('#pfs').value);if(!n)return;const p=prof();p[n]={};PF.forEach(k=>p[n][k]=$('#'+k).value);try{localStorage.setItem('prof',JSON.stringify(p))}catch(e){}pfFill();$('#pfs').value=n};
+$('#pfdel').onclick=()=>{const n=$('#pfs').value,p=prof();if(n&&confirm('Supprimer « '+n+' » ?')){delete p[n];localStorage.setItem('prof',JSON.stringify(p));pfFill()}};
+
+/* 3. Import intelligent */
+function importHtml(x){const d=new DOMParser().parseFromString(x,'text/html');d.querySelectorAll('script,style,noscript').forEach(n=>n.remove());
+ const t=n=>n.textContent.trim().replace(/\s+/g,' '),c=s=>d.querySelectorAll(s).length,main=d.querySelector('main')||d.body;
+ $('#actuel').value=[...main.querySelectorAll('h1,h2,h3,p,li')].map(n=>(n.tagName[0]=='H'?'#'.repeat(+n.tagName[1])+' ':n.tagName=='LI'?'- ':'')+t(n)).filter(s=>s.length>3).join('\n\n');
+ if(!v2('ui'))$('#ui').value=`Composants détectés : ${c('header')} header, ${c('nav')} nav, ${c('section')} sections, ${c('form')} formulaires, ${c('button,.btn,[class*=cta]')} boutons ou CTA, ${c('img')} images, ${c('table')} tableaux. Titre : ${d.title}`}
+form.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0],t=e.target.dataset&&e.target.dataset.t;if(!f)return;
+ f.text().then(x=>setTimeout(()=>{if(t=='sitemap'&&/<loc>/i.test(x))$('#sitemap').value=[...x.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map(m=>m[1]).join('\n');
+  if(t=='actuel'&&/<(html|body|h1|main)/i.test(x))importHtml(x)},80))});
+
+/* 4. Réécriture, curseurs, fidélité */
+const SL=[['direct','Plus direct'],['chaleureux','Plus chaleureux'],['technique','Plus technique'],['court','Plus court']];
+const secs=()=>(R.contenu_markdown||'').split(/\n(?=#{1,3} )/);
+const instr=()=>{const a=SL.map(([k,l])=>{const n=+($('#s_'+k)?.value||0);return n?`${n>0?l:l.replace('Plus','Moins')} (intensité ${Math.abs(n)} sur 2)`:''}).filter(Boolean),x=v2('ins');if(x)a.push(x);return a.join(' ; ')};
+async function rewrite(i){const S=secs(),ins=instr();if(i==null&&!ins)throw new Error('Règle un curseur ou écris une consigne.');
+ const o=await gem(v2('method')||METHOD,`Profil de voix :\n${voixCtx()}\n\nContenu complet (contexte) :\n${R.contenu_markdown}\n\nPartie à réécrire :\n${i==null?R.contenu_markdown:S[i]}\n\nAjustements : ${ins||'aucun : renforce la fidélité au ton'}\nGarde les faits, les balises [..] et les titres. JSON : {"markdown":""}`);
+ if(i==null)R={...R,contenu_markdown:o.markdown,fid:null};else{S[i]=o.markdown;R={...R,contenu_markdown:S.join('\n'),fid:null}}draw()}
+async function fidelite(){const o=await gem(v2('method')||METHOD,`Profil de voix :\n${voixCtx()}\n\nTexte :\n${R.contenu_markdown}\n\nNote la fidélité au ton de 0 à 100. Liste au plus 10 phrases qui sonnent faux : extrait EXACT copié du texte (court, sans markdown), problème, reformulation dans la voix. JSON : {"score":0,"resume":"","phrases":[{"extrait":"","probleme":"","reformulation":""}]}`);R={...R,fid:o};draw()}
+const hl=(h,f)=>{(f?.phrases||[]).forEach(p=>{if(!p.extrait)return;const e=esc(p.extrait),t=esc(p.probleme+' → '+p.reformulation).replace(/"/g,'&quot;');h=h.split(e).join(`<mark class="off" title="${t}">${e}</mark>`)});return h};
+
+/* 5. Exports */
+const q2=s=>String(s||'').replace(/"/g,'\\"');
+const fm=()=>{const M=R.metadonnees||{};return `---\nlayout: post\ntitle: "${q2(M.title)}"\ndescription: "${q2(M.meta_description)}"\npermalink: /${M.slug||''}/\n---\n\n`+R.contenu_markdown};
+const page=()=>{const M=R.metadonnees||{};return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(M.title)}</title><meta name="description" content="${esc(M.meta_description).replace(/"/g,'&quot;')}"><script type="application/ld+json">${JSON.stringify(M.jsonld||{})}<\/script></head><body>${md(R.contenu_markdown)}</body></html>`};
+
+/* 6. Contrôles automatiques */
+function ctrl(){const M=R.metadonnees||{},c=R.contenu_markdown||'',ph=c.match(/\[(DONNÉE|EXPÉRIENCE|CITATION|SOURCE|AUTEUR)[^\]]*\]/g)||[],j=M.jsonld||{},h1=(c.match(/^# /gm)||[]).length,ti=(M.title||'').length,me=(M.meta_description||'').length;
+ const tx=c.replace(/[#*|>\[\]()]/g,' '),ss=tx.split(/[.!?]+\s/).filter(s=>s.trim()),w=tx.split(/\s+/).filter(Boolean).length,avg=ss.length?Math.round(w/ss.length):0;
+ const L=[[!ph.length,`Placeholders restants : ${ph.length}`,'À remplacer par de vraies données avant publication'],[!!(j['@context']&&j['@type']),'JSON-LD : @context et @type présents','Le balisage doit être complet et fidèle au contenu'],[ti>0&&ti<=60,`Title : ${ti} caractères (max 60)`,''],[me>=70&&me<=155,`Meta description : ${me} caractères (70 à 155)`,''],[h1==1,`H1 : ${h1} (un seul attendu)`,''],[avg>0&&avg<=22,`Phrase moyenne : ${avg} mots (max 22)`,'Raccourcis les phrases les plus longues']];
+ return `<div class="grp" style="border-color:var(--seo)"><h3>Contrôles automatiques : ${L.filter(x=>x[0]).length} sur ${L.length}</h3><ul>${L.map(x=>`<li><span class="${x[0]?'ok':'ko'}">${x[0]?'✓':'!'}</span><span>${esc(x[1])}${!x[0]&&x[2]?`<br><small>${x[2]}</small>`:''}</span></li>`).join('')}</ul></div>`}
+
+/* 7. Historique */
+let lastMd=null;const hist=()=>{try{return JSON.parse(localStorage.getItem('hist')||'[]')}catch(e){return[]}};
+function snap(){const h=hist();h.unshift({t:Date.now(),s:v2('sujet'),R});try{localStorage.setItem('hist',JSON.stringify(h.slice(0,10)))}catch(e){}}
+
+/* Onglets et rendu */
+TABS.push(['avap','Avant / après']);
+function contenuPane(){const f=R.fid,H=hist();
+ return `<div class="bar"><button class="sec" data-x="cmd">Copier le markdown</button><button class="sec" data-x="fm">.md avec front matter</button><button class="sec" data-x="html">.html avec JSON-LD</button><button class="sec" data-x="doc">Word (.doc)</button>${H.length?`<select data-x="hist" aria-label="Historique des versions"><option value="">Historique…</option>${H.map((x,i)=>`<option value="${i}">${new Date(x.t).toLocaleString('fr-FR')} · ${esc(x.s)}</option>`).join('')}</select>`:''}</div>`
+ +`<div class="tone">${SL.map(([k,l])=>`<label>${l}<input type="range" id="s_${k}" min="-2" max="2" step="1" value="0"></label>`).join('')}<label style="grid-column:1/-1">Consigne libre (facultatif)<input id="ins" placeholder="Ex. : plus d’humour dans le chapô"></label><div class="w"><button data-x="rwall">Appliquer à toute la page</button><button class="sec" data-x="fid">Mesurer la fidélité au ton</button></div></div>`
+ +(f?`<div class="fid"><b>Fidélité au ton : ${esc(f.score)} / 100</b><br>${esc(f.resume)}${(f.phrases||[]).length?`<br><small>${f.phrases.length} phrase(s) surlignée(s) ; survole-les pour voir la reformulation.</small><br><button class="sec" data-x="apply">Appliquer les reformulations</button>`:''}</div>`:'')
+ +`<article class="doc">${secs().map((s,i)=>`<div class="sec"><button class="sec-b" data-x="rw" data-i="${i}">Réécrire</button>${hl(md(s),f)}</div>`).join('')}</article>`}
+const _pane=pane;
+pane=function(){if(tab=='contenu')return contenuPane();
+ if(tab=='avap')return `<div class="ba"><div><h3>Avant</h3><article class="doc">${md(v2('actuel'))||'<p>Aucun contenu actuel saisi.</p>'}</article></div><div><h3>Après</h3><article class="doc">${md(R.contenu_markdown)}</article></div></div>`;
+ if(tab=='check')return ctrl()+_pane();return _pane()};
+const _draw=draw;
+draw=function(){if(R&&R.contenu_markdown!==lastMd){lastMd=R.contenu_markdown;snap()}_draw()};
+
+$('#out').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!R)return;const x=b.dataset.x;
+ if(x=='rw')busy('Réécriture de la section…',()=>rewrite(+b.dataset.i));
+ if(x=='rwall')busy('Réécriture de la page…',()=>rewrite(null));
+ if(x=='fid')busy('Mesure de la fidélité au ton…',fidelite);
+ if(x=='apply'){let c=R.contenu_markdown;(R.fid.phrases||[]).forEach(p=>{if(p.extrait&&p.reformulation)c=c.split(p.extrait).join(p.reformulation)});R={...R,contenu_markdown:c,fid:null};draw()}
+ if(x=='cmd')cp(R.contenu_markdown||'',b);
+ if(x=='fm')dl('contenu-front-matter.md',fm(),'text/markdown');
+ if(x=='html')dl('page.html',page(),'text/html');
+ if(x=='doc')dl('contenu.doc',page(),'application/msword')});
+$('#out').addEventListener('change',e=>{if(e.target.dataset.x=='hist'&&e.target.value!==''){const h=hist()[+e.target.value];if(h){R=h.R;lastMd=R.contenu_markdown;draw()}}});
 </script>
 </body>
 </html>

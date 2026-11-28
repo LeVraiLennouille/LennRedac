@@ -274,6 +274,46 @@ $('#out').addEventListener('click',e=>{const b=e.target.closest('button[data-x]'
  if(x=='html')dl('page.html',page(),'text/html');
  if(x=='doc')dl('contenu.doc',page(),'application/msword')});
 $('#out').addEventListener('change',e=>{if(e.target.dataset.x=='hist'&&e.target.value!==''){const h=hist()[+e.target.value];if(h){R=h.R;lastMd=R.contenu_markdown;draw()}}});
+
+/* Publications réseaux sociaux */
+const NET={linkedin:['LinkedIn',3000,'seo'],instagram:['Instagram',2200,'aeo'],facebook:['Facebook',500,'geo'],twitter:['X (Twitter)',280,'ton']};
+const SOC_RULES=`Règles par réseau : LinkedIn : accroche en 1 ou 2 lignes (les 200 premiers caractères sont seuls visibles), paragraphes d’une phrase, un enseignement concret, question ou appel final, 0 à 3 hashtags, 900 à 1500 caractères. Instagram : légende de 400 à 1200 caractères, accroche dès la première ligne, retours à la ligne, appel à l’action, 5 à 10 hashtags (liste séparée), plus une idée de visuel ou de carrousel. Facebook : 200 à 450 caractères, conversationnel, une question pour faire réagir, 0 à 2 hashtags. X : post unique de 250 caractères maximum, plus un fil facultatif de 3 à 5 posts de 270 caractères maximum. Pour tous : le ton de voix de la marque d’abord ; mêmes faits que la page ; aucun chiffre ni citation inventés (sinon [DONNÉE À INSÉRER : …]) ; ne pas écrire d’URL (l’app l’ajoute) ; pas d’emojis sauf si la voix en utilise.`;
+const full=k=>{const p=R.social[k]||{};return [p.texte,(p.hashtags||[]).join(' ')].filter(Boolean).join('\n\n')+(v2('url')?'\n\n'+v2('url'):'')};
+const slen=k=>k=='twitter'?((R.social.twitter||{}).texte||'').length+(v2('url')?24:0):full(k).length;
+async function genSocial(only){const src=R.contenu_markdown||v2('actuel');if(!src)throw new Error('Rédige la page ou colle le contenu actuel d’abord.');
+ const keys=only?[only]:Object.keys(NET);
+ const o=await gem(v2('method')||METHOD,`Profil de voix (axe principal) :\n${voixCtx()}\n\nSujet : ${v2('sujet')}\nPage : ${v2('url')||'(nouvelle page)'}\nAudience et audit :\n${v2('audit')}\n\nContenu source :\n${src.slice(0,12000)}\n\n${SOC_RULES}\nRéseaux à écrire : ${keys.join(', ')}.\nConsigne : ${v2('sins')||'aucune'}\nJSON : {"linkedin":{"texte":"","hashtags":[""]},"instagram":{"texte":"","hashtags":[""],"idee_visuel":""},"facebook":{"texte":"","hashtags":[""]},"twitter":{"texte":"","fil":[""]}} (remplis uniquement les réseaux demandés)`);
+ R={...R,social:{...(R.social||{}),...Object.fromEntries(keys.filter(k=>o[k]).map(k=>[k,o[k]]))}};draw()}
+function socialPane(){const S=R.social;
+ const h=`<div class="tone"><label style="grid-column:1/-1">Consigne pour les publications (facultatif)<input id="sins" placeholder="Ex. : angle témoignage, lancement vendredi"></label><div class="w"><button data-x="sall">${S?'Régénérer les 4 publications':'Générer les 4 publications'}</button></div></div>`;
+ if(!S)return h+'<p>Chaque publication reprend le ton de voix, les faits de la page et l’audience, avec le format propre à son réseau.</p>';
+ return h+Object.entries(NET).map(([k,[n,max,c]])=>{const p=S[k];if(!p)return '';const L=slen(k);
+  return `<div class="grp" style="border-color:var(--${c})"><h3>${n} <span class="cnt ${L<=max?'ok':'ko'}" id="c_${k}">${L} / ${max}</span></h3>
+  <textarea data-k="${k}" rows="${k=='twitter'||k=='facebook'?4:9}" aria-label="Texte ${n}">${esc(p.texte)}</textarea>
+  ${k!='twitter'?`<label>Hashtags<input data-h="${k}" value="${esc((p.hashtags||[]).join(' '))}"></label>`:`<label>Fil facultatif (posts séparés par une ligne ---)<textarea data-f="1" rows="5">${esc((p.fil||[]).join('\n---\n'))}</textarea></label>`}
+  ${k=='instagram'&&p.idee_visuel?`<p><small><b>Idée de visuel :</b> ${esc(p.idee_visuel)}</small></p>`:''}
+  <div class="bar" style="margin:8px 0 0"><button class="sec" data-x="scp" data-k="${k}">Copier</button><button class="sec" data-x="sone" data-k="${k}">Réécrire</button></div></div>`}).join('')}
+TABS.push(['social','Réseaux sociaux']);
+const _p2=pane;pane=function(){return tab=='social'?socialPane():_p2()};
+$('#out').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!R)return;const x=b.dataset.x;
+ if(x=='sall')busy('Rédaction des publications…',()=>genSocial());
+ if(x=='sone')busy('Réécriture de la publication…',()=>genSocial(b.dataset.k));
+ if(x=='scp')cp(full(b.dataset.k),b)});
+$('#out').addEventListener('input',e=>{const t=e.target,S=R&&R.social;if(!S)return;
+ if(t.dataset.k){S[t.dataset.k].texte=t.value}
+ else if(t.dataset.h){S[t.dataset.h].hashtags=t.value.split(/\s+/).filter(Boolean)}
+ else if(t.dataset.f){S.twitter.fil=t.value.split(/\n---\n/).map(s=>s.trim()).filter(Boolean);return}
+ else return;
+ const k=t.dataset.k||t.dataset.h,el=$('#c_'+k);if(el){const L=slen(k);el.textContent=L+' / '+NET[k][1];el.className='cnt '+(L<=NET[k][1]?'ok':'ko')}});
+/* Commandes du formulaire */
+const sb=document.createElement('div');sb.style.cssText='display:grid;gap:8px';
+sb.innerHTML='<label class="chk"><input type="checkbox" id="autoSoc" checked>Rédiger aussi les publications LinkedIn, Instagram, Facebook et X</label><button class="sec" type="button" id="onlySoc">Rédiger uniquement les publications</button>';
+$('#go').before(sb);
+const g0=$('#go').onclick;
+$('#go').onclick=async()=>{await g0();if($('#autoSoc').checked&&R&&R.contenu_markdown)await busy('Rédaction des publications…',()=>genSocial())};
+$('#onlySoc').onclick=()=>{if(!v2('sujet')&&!v2('actuel')){$('#out').innerHTML='<div class="err">Renseigne le sujet ou colle le contenu actuel de la page.</div>';return}
+ if(!R){lastMd='';R={contenu_markdown:'',metadonnees:{},brief:{},checklist:[],mesure:[]}}
+ tab='social';draw();busy('Rédaction des publications…',()=>genSocial())};
 </script>
 </body>
 </html>
